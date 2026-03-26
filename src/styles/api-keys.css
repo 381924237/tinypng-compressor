@@ -1,0 +1,80 @@
+.key-creator {
+  display: grid;
+  grid-template-columns: 1fr 2fr auto;
+  gap: 8px;
+}
+
+.key-list {
+  display: grid;
+  gap: 10px;
+}
+
+.key-card {
+  padding: 14px;
+  border-radius: 14px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  display: grid;
+  gap: 10px;
+}
+
+.key-fields {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 8px;
+}
+
+.key-check-card {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+}
+
+.key-check-valid {
+  border-color: rgba(34, 197, 94, 0.4);
+}
+
+.key-check-invalid {
+  border-color: rgba(239, 68, 68, 0.4);
+}
+
+.key-check-unknown {
+  border-color: rgba(234, 179, 8, 0.4);
+}
+
+.key-check-header {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.key-check-header strong {
+  color: #0f172a;
+  font-size: 13px;
+}
+
+.key-check-metrics {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.key-radio {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+}
+
+.key-radio input {
+  min-width: 18px;
+  min-height: 18px;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}

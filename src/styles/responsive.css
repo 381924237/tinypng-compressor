@@ -1,0 +1,35 @@
+@media (max-width: 860px) {
+  .app-shell {
+    height: auto;
+    min-height: 100vh;
+    overflow: auto;
+  }
+
+  .main-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .settings-panel {
+    overflow-y: visible;
+  }
+
+  .file-list-panel {
+    min-height: 400px;
+    max-height: 60vh;
+  }
+
+  .hero {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .file-list-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .key-creator,
+  .key-fields {
+    grid-template-columns: 1fr;
+  }
+}
