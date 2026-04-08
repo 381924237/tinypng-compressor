@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState, type DragEvent } from "react";
 import { useShallow } from "zustand/react/shallow";
 
 import { useCompressorStore } from "../../stores/compressorStore";
@@ -57,6 +57,71 @@ export function FileListPanel() {
   );
 
   const count = totalFileCount();
+  const [dropHighlight, setDropHighlight] = useState(false);
+  const fileDragDepth = useRef(0);
+  const compressingRef = useRef(compressing);
+  compressingRef.current = compressing;
+
+  useEffect(() => {
+    if (compressing) {
+      fileDragDepth.current = 0;
+      setDropHighlight(false);
+    }
+  }, [compressing]);
+
+  useEffect(() => {
+    let unlisten: (() => void) | undefined;
+    let cancelled = false;
+
+    void (async () => {
+      try {
+        const { getCurrentWebview } = await import("@tauri-apps/api/webview");
+        unlisten = await getCurrentWebview().onDragDropEvent((event) => {
+          if (cancelled || compressingRef.current) return;
+          if (event.payload.type === "drop" && event.payload.paths.length > 0) {
+            void useCompressorStore.getState().addPathsFromDrop(event.payload.paths);
+          }
+        });
+      } catch {
+        // 非 Tauri 环境（如纯浏览器预览）
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+      unlisten?.();
+    };
+  }, []);
+
+  const onListDragEnter = (e: DragEvent) => {
+    if (compressing) return;
+    if (![...e.dataTransfer.types].includes("Files")) return;
+    e.preventDefault();
+    fileDragDepth.current += 1;
+    setDropHighlight(true);
+  };
+
+  const onListDragLeave = (e: DragEvent) => {
+    if (compressing) return;
+    if (![...e.dataTransfer.types].includes("Files")) return;
+    e.preventDefault();
+    fileDragDepth.current = Math.max(0, fileDragDepth.current - 1);
+    if (fileDragDepth.current === 0) {
+      setDropHighlight(false);
+    }
+  };
+
+  const onListDragOver = (e: DragEvent) => {
+    if (compressing) return;
+    if (![...e.dataTransfer.types].includes("Files")) return;
+    e.preventDefault();
+  };
+
+  const onListDrop = (e: DragEvent) => {
+    e.preventDefault();
+    fileDragDepth.current = 0;
+    setDropHighlight(false);
+  };
 
   return (
     <div className="file-list-panel">
@@ -93,10 +158,16 @@ export function FileListPanel() {
         </div>
       </div>
 
-      <div className="file-list-scroll">
+      <div
+        className={`file-list-scroll${dropHighlight ? " file-list-drop-active" : ""}`}
+        onDragEnter={onListDragEnter}
+        onDragLeave={onListDragLeave}
+        onDragOver={onListDragOver}
+        onDrop={onListDrop}
+      >
         {fileList.length === 0 ? (
           <div className="empty-state">
-            点击上方按钮选择图片或文件夹
+            点击上方按钮选择图片或文件夹，或将文件 / 文件夹拖入此区域
           </div>
         ) : (
           <TreeItems

@@ -195,3 +195,10 @@
   gap: 8px;
   align-content: start;
 }
+
+.file-list-scroll.file-list-drop-active {
+  outline: 2px dashed rgba(14, 165, 233, 0.55);
+  outline-offset: -4px;
+  border-radius: 12px;
+  background: rgba(240, 249, 255, 0.45);
+}

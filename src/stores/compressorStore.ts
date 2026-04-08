@@ -23,6 +23,7 @@ import {
   type SelectionItem,
 } from "../types/compressor";
 import { getErrorMessage } from "../utils/error";
+import { isSupportedImagePath } from "../utils/imagePath";
 import { basename } from "../utils/path";
 import { buildFileTree } from "../utils/tree";
 
@@ -50,6 +51,7 @@ type CompressorStore = {
   checkApiKey: (id: string, key: string) => Promise<void>;
   pickFiles: () => Promise<void>;
   pickFolder: () => Promise<void>;
+  addPathsFromDrop: (paths: string[]) => Promise<void>;
   clearFileList: () => void;
   removeFileItem: (id: string) => void;
   compress: () => Promise<void>;
@@ -459,6 +461,64 @@ export const useCompressorStore = create<CompressorStore>((set, get) => ({
         return {
           fileList: [newItem, ...state.fileList],
           message: `已选择文件夹 ${basename(folder)}，包含 ${fileCount} 个图片`,
+        };
+      });
+    } catch (error) {
+      set({ error: getErrorMessage(error) });
+    }
+  },
+
+  async addPathsFromDrop(paths) {
+    if (get().compressing) return;
+
+    const unique = [...new Set(paths)];
+    if (unique.length === 0) return;
+
+    try {
+      set({ error: null });
+
+      const newItems: FileItem[] = [];
+      const seenInDrop = new Set<string>();
+
+      for (const path of unique) {
+        if (seenInDrop.has(path)) continue;
+        seenInDrop.add(path);
+
+        try {
+          const filePaths = await scanFolder(path);
+          const children = buildFileTree(path, filePaths);
+          newItems.push({
+            id: crypto.randomUUID(),
+            path,
+            name: basename(path),
+            kind: "folder",
+            status: "pending",
+            children: children.length > 0 ? children : undefined,
+          });
+        } catch {
+          if (isSupportedImagePath(path)) {
+            newItems.push(createFileItems([path], "file")[0]!);
+          }
+        }
+      }
+
+      set((state) => {
+        const existing = new Set(state.fileList.map((f) => f.path));
+        const toAdd = newItems.filter((item) => !existing.has(item.path));
+        if (toAdd.length === 0) {
+          return {
+            message: "拖入的内容已在列表中，或未包含支持的图片格式",
+          };
+        }
+
+        const fileCount = toAdd.reduce(
+          (n, item) => n + (item.kind === "folder" ? countFilesRecursive(item.children ?? []) : 1),
+          0,
+        );
+
+        return {
+          fileList: [...toAdd, ...state.fileList],
+          message: `已通过拖放添加 ${toAdd.length} 项，共 ${fileCount} 个图片文件`,
         };
       });
     } catch (error) {
