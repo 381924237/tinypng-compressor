@@ -9,7 +9,10 @@
     "preview": "vite preview --host 0.0.0.0 --port 1420",
     "tauri": "tauri",
     "tauri:dev": "tauri dev",
-    "tauri:build": "tauri build"
+    "tauri:build": "tauri build",
+    "cli:build": "cargo build --release --manifest-path crates/tiny-cli/Cargo.toml",
+    "cli": "cargo run --release --manifest-path crates/tiny-cli/Cargo.toml --",
+    "cli:install": "bash scripts/install-cli.sh"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.10.1",

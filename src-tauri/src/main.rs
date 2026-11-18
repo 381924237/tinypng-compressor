@@ -1,7 +1,7 @@
 mod commands;
-mod models;
 mod services;
-mod utils;
+
+pub use tiny_core::{models, utils};
 
 fn main() {
     tauri::Builder::default()

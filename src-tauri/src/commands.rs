@@ -1,4 +1,5 @@
 use tauri::AppHandle;
+use tiny_core::compress::scan_folder_images;
 
 use crate::{
     models::{ApiKeyCheckResult, AppSettings, CompressRequest},
@@ -42,7 +43,7 @@ pub fn pick_image_folder() -> Option<String> {
 
 #[tauri::command]
 pub fn scan_folder(folder: String) -> Result<Vec<String>, String> {
-    services::scan_folder_images(&folder)
+    scan_folder_images(&folder)
 }
 
 #[tauri::command]

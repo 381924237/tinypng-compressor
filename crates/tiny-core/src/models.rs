@@ -33,6 +33,18 @@ pub enum CompressionMode {
     Copy,
 }
 
+impl std::str::FromStr for CompressionMode {
+    type Err = String;
+
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        match value.to_ascii_lowercase().as_str() {
+            "replace" => Ok(CompressionMode::Replace),
+            "copy" => Ok(CompressionMode::Copy),
+            other => Err(format!("无效的压缩模式: {}（可选 replace / copy）", other)),
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum SelectionKind {
